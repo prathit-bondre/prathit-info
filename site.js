@@ -70,7 +70,7 @@
 
     /* metric count-up */
     var counts = root.querySelectorAll('[data-count]');
-    if (counts.length && !reduce) {
+    if (counts.length) {
       counts.forEach(function (el) { el.textContent = el.dataset.count.replace(/\d+/, '0'); });
       var section = counts[0].closest('section');
       var cio = new IntersectionObserver(function (entries) {
