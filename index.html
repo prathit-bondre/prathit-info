@@ -251,6 +251,23 @@ a{color:#ff7a47}a:hover{color:#ffffff}
 .d9 [data-logos="marquee"] .logo-dup{display:flex}
 .d9 [data-logos="marquee"]:hover .logo-track{animation-play-state:paused}
 }
+/* ---- mobile fit (synced from the live site) ---- */
+[data-img="zoom"] .gi{overflow:visible !important}
+[data-img="zoom"] .gbtn{overflow:hidden;border-radius:var(--r,16px)}
+.d9{overflow-x:hidden}
+@supports (overflow:clip){.d9{overflow-x:clip}}
+.d9 h1,.d9 h2,.d9 h3,.d9 p,.d9 li,.d9 span{overflow-wrap:break-word}
+@media (max-width:640px){
+.d9 *{min-width:0}
+.d9 .hero-name{font-size:clamp(40px,15vw,96px) !important}
+.d9 h2.hd:not(#g8){font-size:clamp(24px,7vw,36px) !important}
+.d9 #g8{font-size:clamp(40px,12.5vw,96px) !important}
+.d9 h3{font-size:clamp(18px,5.2vw,24px) !important;hyphens:auto}
+.d9 .num{font-size:clamp(72px,22vw,120px) !important}
+.d9 .logo-tile img{max-width:100% !important;height:auto !important;max-height:44px}
+.d9 [style*="flex: 0 0 300px"]{flex:1 1 auto !important}
+.d9 .ci [style*="font-size: 52px"]{font-size:44px !important;white-space:nowrap}
+}
 
 
 [hidden]{display:none !important}
@@ -296,9 +313,6 @@ html,body{overflow-x:hidden}
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap;">
 <a href="#top" aria-label="prathit. — home"><img loading="lazy" decoding="async" src="/assets/wordmark-reverse.svg" alt="prathit." style="height: 30px; width: auto; display: block;"></a>
 <nav aria-label="Primary" style="display: flex; align-items: center; gap: 28px; flex-wrap: wrap;">
-<a href="#blog" class="nl" style="color: #f5f5f3; text-decoration: none; font-weight: 500; font-size: 15px;">Blog</a>
-<a href="#resources" class="nl" style="color: #f5f5f3; text-decoration: none; font-weight: 500; font-size: 15px;">Resources</a>
-<a href="#videos" class="nl" style="color: #f5f5f3; text-decoration: none; font-weight: 500; font-size: 15px;">Videos</a>
 <a class="fx-btn fx-btn-primary fx-btn-sm" href="#contact">Contact Me</a>
 </nav>
 </div>
@@ -903,19 +917,11 @@ html,body{overflow-x:hidden}
 <span role="status" aria-live="polite" style="min-height: 0;"><span class="toast-wrap" hidden data-toast><span class="toast"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L19 7"></svg>Email copied to clipboard</span></span></span>
 <div style="display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center;">
 
-<a class="fx-btn fx-btn-outline fx-btn-sm" href="#linkedin">LinkedIn</a>
+<a class="fx-btn fx-btn-outline fx-btn-sm" href="https://www.linkedin.com/in/prathitbondre/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
 
 
 
-<a class="fx-btn fx-btn-outline fx-btn-sm" href="#x">Twitter/X</a>
-
-
-
-<a class="fx-btn fx-btn-outline fx-btn-sm" href="#github">GitHub</a>
-
-
-
-<a class="fx-btn fx-btn-outline fx-btn-sm" href="#youtube">YouTube</a>
+<a class="fx-btn fx-btn-outline fx-btn-sm" href="https://x.com/PrathitTech" target="_blank" rel="noopener noreferrer">Twitter/X</a>
 
 
 
@@ -932,17 +938,12 @@ html,body{overflow-x:hidden}
 </div>
 <nav aria-label="Footer" style="flex: 0 1 180px; display: flex; flex-direction: column; gap: 10px;">
 <span style="font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; color: #a8a8a8;">NAVIGATION</span>
-<a href="#blog" style="color: #f5f5f3; text-decoration: none;">Blog</a>
-<a href="#resources" style="color: #f5f5f3; text-decoration: none;">Resources</a>
-<a href="#videos" style="color: #f5f5f3; text-decoration: none;">Videos</a>
 <a href="#contact" style="color: #f5f5f3; text-decoration: none;">Contact</a>
 </nav>
 <div style="flex: 0 1 180px; display: flex; flex-direction: column; gap: 10px;">
 <span style="font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; color: #a8a8a8;">CONNECT</span>
-<a href="#linkedin" style="color: #f5f5f3; text-decoration: none;">LinkedIn</a>
-<a href="#twitter" style="color: #f5f5f3; text-decoration: none;">Twitter</a>
-<a href="#github" style="color: #f5f5f3; text-decoration: none;">GitHub</a>
-<a href="#youtube" style="color: #f5f5f3; text-decoration: none;">YouTube</a>
+<a href="https://www.linkedin.com/in/prathitbondre/" target="_blank" rel="noopener noreferrer" style="color: #f5f5f3; text-decoration: none;">LinkedIn</a>
+<a href="https://x.com/PrathitTech" target="_blank" rel="noopener noreferrer" style="color: #f5f5f3; text-decoration: none;">Twitter</a>
 </div>
 </div>
 <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 14px; color: #a8a8a8;">
