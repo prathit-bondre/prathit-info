@@ -1,0 +1,139 @@
+/* prathit.info — interactions (vanilla, no dependencies) */
+(function () {
+  var root = document.getElementById('top');
+  if (!root) return;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- scroll reveals ---------- */
+  function updateRail() {
+    var rail = root.querySelector('.rail');
+    if (!rail) return;
+    var lis = rail.querySelectorAll(':scope > li');
+    var last = -1;
+    lis.forEach(function (li, i) { if (li.classList.contains('lit')) last = i; });
+    var p = last < 0 ? 0 : (last === lis.length - 1 ? 1 : (lis[last].offsetTop + 60) / Math.max(1, rail.offsetHeight));
+    rail.style.setProperty('--rp', Math.min(1, p).toFixed(3));
+  }
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting && en.intersectionRatio >= 0.12) {
+          en.target.classList.add('in');
+          if (en.target.classList.contains('ci')) { en.target.classList.add('lit'); updateRail(); }
+          io.unobserve(en.target);
+        }
+      });
+    }, { threshold: [0, 0.12, 0.25] });
+    root.querySelectorAll('.rv, .hd, .sx, .num, .ci').forEach(function (el) { io.observe(el); });
+    root.setAttribute('data-io', 'on');
+
+    /* hero scroll progress for parallax */
+    var hero = root.querySelector('.hero');
+    if (hero) {
+      var steps = []; for (var k = 0; k <= 50; k++) steps.push(k / 50);
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          var b = en.boundingClientRect, r = en.intersectionRect, hp = 0;
+          if (!en.isIntersecting) hp = b.top < 0 ? 1 : 0;
+          else if (r.top - b.top > 1) hp = Math.min(1, (r.top - b.top) / b.height);
+          hero.style.setProperty('--hp', hp.toFixed(3));
+        });
+      }, { threshold: steps }).observe(hero);
+    }
+
+    /* metric count-up */
+    var counts = root.querySelectorAll('[data-count]');
+    if (counts.length && !reduce) {
+      counts.forEach(function (el) { el.textContent = el.dataset.count.replace(/\d+/, '0'); });
+      var section = counts[0].closest('section');
+      var cio = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          cio.disconnect();
+          var t0 = performance.now();
+          (function step(t) {
+            var p = Math.min(1, (t - t0) / 1500), e = 1 - Math.pow(1 - p, 3);
+            counts.forEach(function (el) {
+              el.textContent = p >= 1 ? el.dataset.count : el.dataset.count.replace(/\d+/, function (n) { return String(Math.round(Number(n) * e)); });
+            });
+            if (p < 1) requestAnimationFrame(step);
+          })(t0);
+        });
+      }, { threshold: 0.45 });
+      cio.observe(section);
+    }
+  }
+
+  /* ---------- hero cursor ---------- */
+  var heroEl = root.querySelector('.hero');
+  if (heroEl && root.dataset.cursor && root.dataset.cursor !== 'none') {
+    heroEl.addEventListener('mousemove', function (e) {
+      var rc = heroEl.getBoundingClientRect();
+      heroEl.style.setProperty('--mx', ((e.clientX - rc.left) / rc.width - 0.5).toFixed(3));
+      heroEl.style.setProperty('--my', ((e.clientY - rc.top) / rc.height - 0.5).toFixed(3));
+      heroEl.style.setProperty('--px', (e.clientX - rc.left).toFixed(0) + 'px');
+      heroEl.style.setProperty('--py', (e.clientY - rc.top).toFixed(0) + 'px');
+    });
+    heroEl.addEventListener('mouseleave', function () {
+      heroEl.style.setProperty('--mx', '0'); heroEl.style.setProperty('--my', '0');
+    });
+  }
+
+  /* ---------- career "Read more" ---------- */
+  root.querySelectorAll('[data-more-toggle]').forEach(function (btn) {
+    var list = btn.parentElement.querySelector('[data-more]');
+    if (!list) { btn.hidden = true; return; }
+    var labelNode = btn.firstChild;
+    btn.addEventListener('click', function () {
+      var open = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+      list.hidden = open;
+      if (labelNode && labelNode.nodeType === 3) labelNode.nodeValue = open ? 'Read more' : 'Show less';
+    });
+  });
+
+  /* ---------- copy email ---------- */
+  var toast = root.querySelector('[data-toast]'), toastTimer;
+  root.querySelectorAll('[data-copy-email]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      if (!(navigator.clipboard && navigator.clipboard.writeText)) return;
+      e.preventDefault();
+      navigator.clipboard.writeText('prathit.bondre@gmail.com').then(function () {
+        if (!toast) return;
+        toast.hidden = false; clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.hidden = true; }, 2400);
+      }).catch(function () { window.location.href = 'mailto:prathit.bondre@gmail.com'; });
+    });
+  });
+
+  /* ---------- photo lightbox ---------- */
+  var lb = document.getElementById('lightbox');
+  var shots = Array.prototype.map.call(root.querySelectorAll('[data-lb]'), function (b) {
+    var img = b.querySelector('img');
+    var fig = b.closest('figure');
+    var cap = fig && fig.querySelector('figcaption');
+    var row = b.closest('[data-gallery-group]');
+    return { btn: b, src: img.getAttribute('src'), alt: img.getAttribute('alt'), cap: cap ? cap.textContent : (row ? row.getAttribute('data-gallery-group') : '') };
+  });
+  if (lb && shots.length) {
+    var lbImg = lb.querySelector('img'), lbCap = lb.querySelector('[data-lb-cap]'), lbPos = lb.querySelector('[data-lb-pos]');
+    var idx = 0, lastFocus = null;
+    function show(i) {
+      idx = (i + shots.length) % shots.length;
+      lbImg.src = shots[idx].src; lbImg.alt = shots[idx].alt;
+      lbCap.textContent = shots[idx].cap; lbPos.textContent = (idx + 1) + ' / ' + shots.length;
+    }
+    function open(i) { lastFocus = document.activeElement; show(i); lb.hidden = false; lb.querySelector('.lb-close').focus(); document.body.style.overflow = 'hidden'; }
+    function close() { lb.hidden = true; document.body.style.overflow = ''; if (lastFocus) lastFocus.focus(); }
+    shots.forEach(function (s, i) { s.btn.disabled = false; s.btn.addEventListener('click', function () { open(i); }); });
+    lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
+    lb.querySelector('.lb-close').addEventListener('click', close);
+    lb.querySelector('.lb-prev').addEventListener('click', function () { show(idx - 1); });
+    lb.querySelector('.lb-next').addEventListener('click', function () { show(idx + 1); });
+    lb.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') close();
+      else if (e.key === 'ArrowLeft') show(idx - 1);
+      else if (e.key === 'ArrowRight') show(idx + 1);
+    });
+  }
+})();
