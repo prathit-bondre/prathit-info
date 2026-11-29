@@ -17,13 +17,13 @@
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        if (en.isIntersecting && en.intersectionRatio >= 0.12) {
+        if (en.isIntersecting) {
           en.target.classList.add('in');
           if (en.target.classList.contains('ci')) { en.target.classList.add('lit'); updateRail(); }
           io.unobserve(en.target);
         }
       });
-    }, { threshold: [0, 0.12, 0.25] });
+    }, { threshold: 0, rootMargin: '0px 0px -12% 0px' });
     root.querySelectorAll('.rv, .hd, .sx, .num, .ci').forEach(function (el) { io.observe(el); });
     root.setAttribute('data-io', 'on');
 
@@ -59,7 +59,7 @@
             if (p < 1) requestAnimationFrame(step);
           })(t0);
         });
-      }, { threshold: 0.45 });
+      }, { threshold: 0, rootMargin: '0px 0px -30% 0px' });
       cio.observe(section);
     }
   }
