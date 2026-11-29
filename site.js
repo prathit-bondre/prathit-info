@@ -1,5 +1,32 @@
 /* prathit.info — interactions (vanilla, no dependencies) */
 (function () {
+  if (!/[?&]debug\b/.test(location.search)) return;
+  var errs = [];
+  window.addEventListener('error', function (e) { errs.push((e.message || 'error') + ' @' + (e.lineno || '?')); });
+  window.addEventListener('DOMContentLoaded', function () {
+    var box = document.createElement('pre');
+    box.setAttribute('aria-hidden', 'true');
+    box.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;margin:0;padding:10px 12px;background:rgba(0,0,0,.85);color:#7CFC00;font:11px/1.45 ui-monospace,Menlo,monospace;border-radius:10px;white-space:pre-wrap;pointer-events:none';
+    document.body.appendChild(box);
+    function tick() {
+      var root = document.getElementById('top') || document.body;
+      var all = document.querySelectorAll('.rv,.hd,.ci');
+      var shown = document.querySelectorAll('.rv.in,.hd.in,.ci.in');
+      var rm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : 'n/a';
+      box.textContent =
+        'reduceMotion: ' + rm + '\n' +
+        'IntersectionObserver: ' + ('IntersectionObserver' in window) + '\n' +
+        'script ran (data-io): ' + root.getAttribute('data-io') + '\n' +
+        'revealed: ' + shown.length + ' / ' + all.length + '\n' +
+        'count[0]: ' + ((document.querySelector('[data-count]') || {}).textContent || '-') + '\n' +
+        'scrollY: ' + Math.round(window.scrollY) + '  viewport: ' + innerWidth + 'x' + innerHeight + '\n' +
+        'errors: ' + (errs.length ? errs.join(' | ') : 'none') + '\n' +
+        navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 120);
+    }
+    tick(); setInterval(tick, 500);
+  });
+})();
+(function () {
   var root = document.getElementById('top');
   if (!root) return;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -97,12 +124,15 @@
   root.querySelectorAll('[data-copy-email]').forEach(function (a) {
     a.addEventListener('click', function (e) {
       if (!(navigator.clipboard && navigator.clipboard.writeText)) return;
+      var href = a.getAttribute('href') || '';
+      var addr = href.replace(/^mailto:/, '');
+      if (!addr || addr === href) return;
       e.preventDefault();
-      navigator.clipboard.writeText('prathit.bondre@gmail.com').then(function () {
+      navigator.clipboard.writeText(addr).then(function () {
         if (!toast) return;
         toast.hidden = false; clearTimeout(toastTimer);
         toastTimer = setTimeout(function () { toast.hidden = true; }, 2400);
-      }).catch(function () { window.location.href = 'mailto:prathit.bondre@gmail.com'; });
+      }).catch(function () { window.location.href = href; });
     });
   });
 

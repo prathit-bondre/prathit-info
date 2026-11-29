@@ -276,6 +276,11 @@ html{scroll-behavior:smooth}
 .skip{position:absolute;left:16px;top:-60px;z-index:100;background:#ff5a1f;color:#111;padding:10px 16px;border-radius:999px;font-weight:700;text-decoration:none}
 .skip:focus{top:16px}
 .d9 .toast-wrap{display:inline-flex}
+/* ---- reduced motion: gentle fades instead of movement ---- */
+@media (prefers-reduced-motion: reduce){
+[data-io="on"] .rv,[data-io="on"] .hd{opacity:0;transition:opacity .9s ease}
+[data-io="on"] .rv.in,[data-io="on"] .hd.in{opacity:1}
+}
 /* ---- mobile fit ---- */
 [data-img="zoom"] .gi{overflow:visible !important}
 [data-img="zoom"] .gbtn{overflow:hidden;border-radius:var(--r,16px)}
