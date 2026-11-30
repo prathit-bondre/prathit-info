@@ -167,3 +167,116 @@
     });
   }
 })();
+
+/* ---------- hero: scroll-linked turn (image sequence on canvas) ---------- */
+/* scroll-linked hero image sequence: frames packed in one .bin, drawn to a canvas */
+function heroSeqPlayer(o) {
+  var canvas = o.canvas, pin = o.pin, ctx = canvas.getContext('2d');
+  var small = (window.innerWidth / Math.max(1, window.innerHeight)) < 0.9;
+  var src = small ? o.mobile : o.desktop;
+  var fy = 0.3;
+  function fxAt(i) { return small ? 0.76 - 0.16 * (n > 1 ? i / (n - 1) : 0) : 0.8; }
+  var frames = [], n = 0, cur = 0, target = 0, raf = 0, shown = -1, dead = false;
+
+  function size() {
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
+    if (w && h && (canvas.width !== w || canvas.height !== h)) { canvas.width = w; canvas.height = h; shown = -1; }
+  }
+  function nearest(i) {
+    for (var d = 0; d < n; d++) {
+      if (frames[i - d] && frames[i - d].ok) return frames[i - d];
+      if (frames[i + d] && frames[i + d].ok) return frames[i + d];
+    }
+    return null;
+  }
+  function draw() {
+    var i = Math.max(0, Math.min(n - 1, Math.round(cur)));
+    var f = nearest(i);
+    if (!f || (shown === f.i)) return;
+    var cw = canvas.width, ch = canvas.height, iw = f.img.naturalWidth, ih = f.img.naturalHeight;
+    var s = Math.max(cw / iw, ch / ih), dw = iw * s, dh = ih * s;
+    ctx.drawImage(f.img, (cw - dw) * fxAt(f.i), (ch - dh) * fy, dw, dh);
+    shown = f.i;
+    if (canvas.style.opacity !== '1') canvas.style.opacity = '1';
+  }
+  function progress() {
+    var r = pin.getBoundingClientRect(), span = r.height - window.innerHeight;
+    return span > 0 ? Math.max(0, Math.min(1, -r.top / span)) : 0;
+  }
+  function tick() {
+    raf = 0;
+    if (dead) return;
+    var d = target - cur;
+    cur = Math.abs(d) < 0.05 ? target : cur + d * 0.28;
+    draw();
+    if (cur !== target) raf = requestAnimationFrame(tick);
+  }
+  function onScroll() {
+    if (!n) return;
+    target = progress() * (n - 1);
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
+  function onResize() { size(); shown = -1; onScroll(); draw(); }
+
+  function addFrame(i, bytes) {
+    var img = new Image(), f = { i: i, img: img, ok: false };
+    frames[i] = f;
+    img.onload = function () { f.ok = true; if (Math.abs(i - Math.round(cur)) < 3 || shown < 0) { shown = -1; draw(); } };
+    img.src = URL.createObjectURL(new Blob([bytes], { type: 'image/webp' }));
+  }
+
+  /* streamed parse: header "SEQ1", count, w, h, count x length, then frame bytes */
+  var head = null, buf = null, got = 0, pend = [], pendLen = 0, next = 0, offs = [];
+  function feed(chunk) {
+    if (!buf) {
+      pend.push(chunk); pendLen += chunk.length;
+      if (pendLen < 16) return;
+      var all = new Uint8Array(pendLen), p = 0;
+      pend.forEach(function (c) { all.set(c, p); p += c.length; });
+      var dv = new DataView(all.buffer);
+      n = dv.getUint32(4, true);
+      var hlen = 16 + 4 * n;
+      if (pendLen < hlen) { pend = [all]; return; }
+      var total = hlen, o2 = hlen;
+      for (var k = 0; k < n; k++) { var L = dv.getUint32(16 + 4 * k, true); offs.push([o2, o2 + L]); o2 += L; total += L; }
+      buf = new Uint8Array(total); buf.set(all, 0); got = pendLen; pend = null;
+      size(); onScroll();
+    } else {
+      buf.set(chunk, got); got += chunk.length;
+    }
+    while (next < n && offs[next][1] <= got) { addFrame(next, buf.subarray(offs[next][0], offs[next][1])); next++; }
+  }
+
+  if (typeof src !== 'string') {
+    /* src is a list of frame urls: load them in order */
+    n = src.length; size(); onScroll();
+    src.forEach(function (u, i) {
+      var img = new Image(), f = { i: i, img: img, ok: false };
+      frames[i] = f;
+      img.onload = function () { f.ok = true; if (Math.abs(i - Math.round(cur)) < 3 || shown < 0) { shown = -1; draw(); } };
+      img.src = u;
+    });
+  } else fetch(src).then(function (res) {
+    if (!res.ok) throw new Error('seq ' + res.status);
+    if (res.body && res.body.getReader) {
+      var rd = res.body.getReader();
+      return (function pump() { return rd.read().then(function (r) { if (r.done || dead) return; feed(r.value); return pump(); }); })();
+    }
+    return res.arrayBuffer().then(function (ab) { feed(new Uint8Array(ab)); });
+  }).catch(function () { /* poster image stays visible */ });
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onResize);
+  size();
+  return function stop() {
+    dead = true; cancelAnimationFrame(raf);
+    window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onResize);
+  };
+}
+(function () {
+  var cv = document.querySelector('.hero-seq');
+  var pin = cv && cv.closest('.hero-pin');
+  if (!cv || !pin || !window.fetch) return;
+  heroSeqPlayer({ canvas: cv, pin: pin, desktop: '/assets/hero/turn-d.bin', mobile: '/assets/hero/turn-m.bin' });
+})();

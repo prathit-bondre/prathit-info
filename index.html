@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Manrope:wght@400;500;700&amp;family=Unbounded:wght@500;700;800&amp;display=swap">
-<link rel="preload" as="image" href="/assets/photos/prathit-hero.jpg">
+<link rel="preload" as="image" href="/assets/hero/turn-d-poster.webp">
 <style>
 /* Frontier tokens — generated from tokens.json (light + dark). Fonts load from Google Fonts in each artboard. */
 :root, [data-theme="light"] {
@@ -306,9 +306,11 @@ html,body{overflow-x:hidden}
 
 <div data-theme="dark" id="top" class="d9" data-io="off" data-intro="stagger" data-stop="on" data-btn="lift" data-nav="underline" data-card="tint" data-img="zoom" data-product="lightbox" data-reveal="fade" data-heading="rise" data-sect="curtain" data-parallax="subtle" data-cursor="portrait" data-bg="drift" data-rail="on" style="background: #0b0b0b; color: #f5f5f3; font-family: var(--font-sans); width: 100%; --r: 16px;">
 
-<section class="hero" style="position: relative; min-height: 100svh; overflow: hidden; display: flex; flex-direction: column; background: #0b0b0b;">
+<div class="hero-pin" style="position: relative; height: calc(100svh * 2.4);">
+<section class="hero" style="position: sticky; top: 0; min-height: 100svh; overflow: hidden; display: flex; flex-direction: column; background: #0b0b0b;">
 <div class="hero-frame" style="position: absolute; inset: 0px; border-radius: 0px; overflow: hidden;">
-<img fetchpriority="high" class="hero-img" src="/assets/photos/prathit-hero.jpg" alt="Portrait of Prathit Bondre" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 78% 30%; display: block;">
+<img fetchpriority="high" class="hero-img" src="/assets/hero/turn-d-poster.webp" alt="Portrait of Prathit Bondre" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 80% 30%; display: block;">
+<canvas class="hero-img hero-seq" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .5s ease;"></canvas>
 
 </div>
 
@@ -337,6 +339,7 @@ html,body{overflow-x:hidden}
 </div>
 </div>
 </section>
+</div>
 
 
 
