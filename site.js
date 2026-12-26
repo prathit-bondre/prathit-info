@@ -106,6 +106,46 @@
     });
   }
 
+  /* ---------- header menu: close on outside click, Escape or focus leaving ---------- */
+  root.querySelectorAll('[data-menu]').forEach(function (menu) {
+    document.addEventListener('click', function (e) { if (!menu.contains(e.target)) menu.open = false; });
+    menu.addEventListener('focusout', function (e) { if (e.relatedTarget && !menu.contains(e.relatedTarget)) menu.open = false; });
+    menu.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); }
+    });
+  });
+
+  /* ---------- free tools search: every word must appear in the name, tags or description ---------- */
+  var searchForm = root.querySelector('[data-tool-search]');
+  if (searchForm) {
+    var searchInput = searchForm.querySelector('input');
+    var searchCount = searchForm.querySelector('[data-search-count]');
+    var searchEmpty = root.querySelector('[data-search-empty]');
+    var fold = function (t) { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); };
+    var tools = Array.prototype.map.call(root.querySelectorAll('.tools > li'), function (li) {
+      return { li: li, text: fold(Array.prototype.map.call(li.querySelectorAll('.tool-title, .tool-desc, .tool-tags li'), function (n) { return n.textContent; }).join(' ')) };
+    });
+    var filterTools = function () {
+      var words = fold(searchInput.value).split(/\s+/).filter(Boolean), n = 0;
+      tools.forEach(function (t) {
+        var hit = words.every(function (w) { return t.text.indexOf(w) !== -1; });
+        t.li.hidden = !hit;
+        if (hit) n++;
+      });
+      searchCount.textContent = words.length ? n + ' of ' + tools.length + ' tools' : tools.length + ' tools';
+      searchForm.querySelector('[data-search-clear]').hidden = !searchInput.value;
+      searchEmpty.hidden = n > 0;
+    };
+    searchInput.addEventListener('input', filterTools);
+    searchForm.addEventListener('submit', function (e) { e.preventDefault(); searchInput.blur(); });
+    root.querySelectorAll('[data-search-clear]').forEach(function (b) {
+      b.addEventListener('click', function () { searchInput.value = ''; filterTools(); searchInput.focus(); });
+    });
+    searchForm.hidden = false;
+    filterTools(); /* also covers text the browser restores on Back */
+    window.addEventListener('pageshow', filterTools);
+  }
+
   /* ---------- career "Read more" ---------- */
   root.querySelectorAll('[data-more-toggle]').forEach(function (btn) {
     var list = btn.parentElement.querySelector('[data-more]');
