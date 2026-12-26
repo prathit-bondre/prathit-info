@@ -192,7 +192,7 @@ a{color:#ff7a47}a:hover{color:#ffffff}
 .d9 .tick-track{animation:tick 48s linear infinite}
 .d9 .tick:hover .tick-track{animation-play-state:paused}
 
-[data-cursor="portrait"] .hero-img{transform:translate(calc(var(--mx,0) * -28px),calc(var(--my,0) * -18px)) scale(1.05);transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+[data-cursor="portrait"] .hero-img{transform:translate(calc(var(--mx,0) * -1 * min(28px,4.8%)),calc(var(--my,0) * -1 * min(18px,4.8%))) scale(1.05);transition:transform .5s cubic-bezier(.2,.7,.2,1)}
 [data-cursor="tilt"] .hero-name{transform:perspective(900px) rotateY(calc(var(--mx,0) * 12deg)) rotateX(calc(var(--my,0) * -10deg));transition:transform .35s cubic-bezier(.2,.7,.2,1)}
 
 @keyframes lbIn{from{opacity:0}to{opacity:1}}
